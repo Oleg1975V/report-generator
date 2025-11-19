@@ -1,0 +1,3 @@
+name,position,completed_tasks,performance,skills,team,experience_years
+Peter Parker,Backend Developer,42,4.7,"Python, FastAPI, MongoDB",Web Team,3
+Bruce Wayne,DevOps Engineer,48,4.8,"AWS, Docker, Kubernetes",Infra Team,5

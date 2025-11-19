@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import argparse
-from report_generator.report_factory import ReportFactory
+import sys
 
 
 def main():
@@ -23,21 +23,26 @@ def main():
     # Проверка что передано достаточно аргументов для отчета
     if len(args.report) < 2:
         print(
-            "Ошибка: Отчет должен включать тип отчета и хотя бы одну колонку"
+            "Ошибка: Отчет должен включать тип отчета и хотя бы одну колонку",
+            file=sys.stderr,
         )
-        return
+        return 1
 
     report_type = args.report[0]
     columns = args.report[1:]
 
     try:
+        from report_generator.report_factory import ReportFactory
+
         # Создание генератора отчета и вывод результатов
         report_generator = ReportFactory.create_report(report_type, columns)
         report_data = report_generator.generate(args.files)
         report_generator.display(report_data)
+        return 0
     except Exception as e:
-        print(f"Ошибка: {e}")
+        print(f"Ошибка: {e}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
