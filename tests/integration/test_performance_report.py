@@ -1,5 +1,5 @@
 import pytest
-from report_generator.performance_report import PerformanceReport
+from report_generator import PerformanceReport
 
 
 class TestPerformanceReport:

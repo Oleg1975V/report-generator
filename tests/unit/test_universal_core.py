@@ -1,5 +1,5 @@
 import pytest
-from report_generator.universal_core import UniversalCore
+from report_generator import UniversalCore
 
 
 class TestUniversalCore:

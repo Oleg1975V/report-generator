@@ -117,11 +117,21 @@ class ReportFactory:
 report_generator/init.py
 
 python
+from .base import BaseReport
 from .performance_report import PerformanceReport
-from .skills_report import SkillsReport
+from .skills_report import SkillsReport   # Добавляем
 from .report_factory import ReportFactory
+from .universal_core import UniversalCore
 
-__all__ = ['PerformanceReport', 'SkillsReport', 'ReportFactory']
+__all__ = [
+    "BaseReport",
+    "PerformanceReport",
+    "ReportFactory",
+    "UniversalCore",
+    "SkillsReport",     # Добавляем
+]
+
+__version__ = "1.0.0"
 
 
 ## Архитектура
