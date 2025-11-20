@@ -3,102 +3,142 @@
 Скрипт для генерации отчетов по данным сотрудников из CSV файлов. Позволяет анализировать эффективность работы по различным параметрам.
 
 ## Установка зависимостей
+
 pip install -r requirements.txt
 
 ## Основной пример запуска
+
 python main.py --files employees1.csv employees2.csv --report performance position performance
 
 ## Примеры запуска
 
 ### Файлы в текущей директории
+
 python main.py --files data.csv --report performance position performance
 
 ### Файлы в подпапках
+
 python main.py --files data/team1.csv data/team2.csv --report performance position performance
 
 ### Абсолютные пути
+
 python main.py --files /home/user/data/employees.csv --report performance position performance
 
 ### Несколько файлов из разных мест
+
 python main.py --files ./local.csv /var/data/remote.csv --report performance position performance
 
 ## Запуск тестов
 
 ### Все тесты
-pytest tests/
-python -m pytest tests/ -v
+pytest tests/ -v
+python -m pytest -v
 
-### Только юнит-тесты
-pytest tests/unit/
+### Только быстрые юнит-тесты
+pytest -m unit -v
 
-### Только интеграционные тесты
-pytest tests/integration/
+### Только интеграционные тесты  
+pytest -m integration -v
 
 ### С покрытием кода
 pytest --cov=report_generator tests/
 
 ## Добавление новых отчетов
-Чтобы добавить новый тип отчета:
-1. Создайте класс в report_generator/, унаследованный от BaseReport
 
-# report_generator/skills_report.py
+Чтобы добавить новый тип отчета, по примеру `performance_report.py`:
+
+### 1. Создайте класс в `report_generator/`, унаследованный от `BaseReport`
+
+**report_generator/skills_report.py**
+```python
 from .base import BaseReport
+from .universal_core import UniversalCore
+
 
 class SkillsReport(BaseReport):
+    """Отчет по технологическим навыкам сотрудников"""
+    
     def generate(self, files):
+        """Генерация отчета по навыкам с группировкой по технологиям"""
         data = self.read_files(files)
-        # логика отчета по навыкам
-        return formatted_data
 
-2. Реализуйте метод generate() с бизнес-логикой
+        # Используем универсальное ядро для расчетов
+        report_data = UniversalCore.calculate_aggregations(
+            data=data,
+            group_by_column="skills",  # Группируем по навыкам
+            aggregate_configs=[
+                {'source': 'name', 'result': 'employee_count', 'type': 'count'}
+            ]
+        )
 
-def generate(self, files):
-    data = self.read_files(files)
-    # Пример: отчет по технологическим навыкам
-    skills_analysis = {}
-    for employee in data:
-        skills = employee['skills'].split(',')
-        for skill in skills:
-            skills_analysis[skill.strip()] = skills_analysis.get(skill.strip(), 0) + 1
-    return skills_analysis
+        # ФИЛЬТР: исключаем группы где все значения невалидные
+        valid_report_data = [
+            item for item in report_data if item.get('employee_count', 0) != 0
+        ]
 
-3. Добавьте создание отчета в ReportFactory.create_report()
+        # Используем универсальное ядро для сортировки и рейтинга
+        ranked_data = UniversalCore.add_ranking(
+            report_data=valid_report_data,
+            sort_column='employee_count',
+            descending=True
+        )
 
-# report_generator/report_factory.py
+        # Форматируем вывод согласно ТЗ
+        final_data = []
+        for item in ranked_data:
+            final_data.append({
+                'rank': item['rank'],
+                'technology': item['skills'],
+                'employee_count': item['employee_count']
+            })
+
+        return final_data
+
+2. Добавьте отчет в фабрику
+report_generator/report_factory.py
+
+python
+from .performance_report import PerformanceReport
 from .skills_report import SkillsReport
 
 class ReportFactory:
     @staticmethod
     def create_report(report_type, columns):
-        if report_type == "skills":
+        report_type = report_type.lower()
+
+        if report_type == "performance":
+            return PerformanceReport(columns)
+        elif report_type == "skills":
             return SkillsReport(columns)
-        # существующие отчеты...
+        else:
+            raise ValueError(f"Неизвестный тип отчета: {report_type}")
 
- Полный пример нового отчета:
+3. Обновите импорты
+report_generator/init.py
 
- # report_generator/team_report.py
-from .base import BaseReport
-from .universal_core import UniversalCore
+python
+from .performance_report import PerformanceReport
+from .skills_report import SkillsReport
+from .report_factory import ReportFactory
 
-class TeamReport(BaseReport):
-    def generate(self, files):
-        data = self.read_files(files)
-        
-        report_data = UniversalCore.calculate_aggregations(
-            data=data,
-            group_by_column="team",
-            aggregate_configs=[
-                {'source': 'performance', 'result': 'avg_performance', 'type': 'avg'},
-                {'source': 'completed_tasks', 'result': 'total_tasks', 'type': 'sum'}
-            ]
-        )
-        
-        report_data = UniversalCore.add_ranking(report_data, 'total_tasks')
-        return report_data
+__all__ = ['PerformanceReport', 'SkillsReport', 'ReportFactory']
+
 
 ## Архитектура
+
 Проект использует модульную архитектуру:
 BaseReport - базовый класс для всех отчетов
 UniversalCore - универсальное ядро для расчетов
 ReportFactory - фабрика для создания отчетов
 Все основные сценарии покрыты тестами (покрытие >80%).
+
+## Скриншоты
+
+### Основной сценарий
+![Основной запуск](examples/screenshots/main_usage.png)
+
+### Тестирование
+![Тесты](examples/screenshots/tests_passing.png)
+
+### Покрытие кода
+![Покрытие](examples/screenshots/coverage_report.png)

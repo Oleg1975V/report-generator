@@ -25,7 +25,7 @@ class PerformanceReport(BaseReport):
             ],
         )
 
-        # ФИЛЬТР: исключаем группы где все значения performance невалидные (performance = 0)
+        # ФИЛЬТР: исключаем группы все performance невалидные (performance = 0)
         valid_report_data = [
             item for item in report_data if item.get("performance", 0) != 0
         ]

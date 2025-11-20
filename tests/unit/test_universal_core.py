@@ -5,20 +5,22 @@ from report_generator.universal_core import UniversalCore
 class TestUniversalCore:
     """Юнит-тесты для универсального ядра расчетов"""
 
+    @pytest.mark.unit
     def test_safe_float_convert_valid(self):
         """Тест безопасной конвертации валидных значений"""
         assert UniversalCore._safe_float_convert("4.5") == 4.5
         assert UniversalCore._safe_float_convert("10") == 10.0
         assert UniversalCore._safe_float_convert("-3.2") == -3.2
 
-    def test_safe_float_convert_invalid(self, universal_core_instance):
+    @pytest.mark.unit
+    def test_safe_float_convert_invalid(self):
         """Тест безопасной конвертации невалидных значений"""
-        core = universal_core_instance
-        assert core._safe_float_convert("invalid") == 0
-        assert core._safe_float_convert("") == 0
-        assert core._safe_float_convert(None) == 0
+        assert UniversalCore._safe_float_convert("invalid") == 0
+        assert UniversalCore._safe_float_convert("") == 0
+        assert UniversalCore._safe_float_convert(None) == 0  # ← ИСПРАВЛЕНО!
 
-    def test_calculate_aggregations_avg(self, csv_data_factory):
+    @pytest.mark.unit
+    def test_calculate_aggregations_avg(self):
         """Тест расчета средних значений"""
         data = [
             {"position": "Dev", "performance": "4.5"},
