@@ -1,51 +1,57 @@
 # Report Generator
 
-Скрипт для генерации отчетов по данным сотрудников из CSV файлов. Позволяет анализировать эффективность работы по различным параметрам.
+**Скрипт для генерации отчетов по данным сотрудников из CSV файлов. Позволяет анализировать эффективность работы по различным параметрам.**
 
 ## Установка зависимостей
-
+```bash
 pip install -r requirements.txt
-
+```
 ## Основной пример запуска
-
+```bash
 python main.py --files employees1.csv employees2.csv --report performance position performance
-
+```
 ## Примеры запуска
 
 ### Файлы в текущей директории
-
+```bash
 python main.py --files data.csv --report performance position performance
-
+```
 ### Файлы в подпапках
-
+```bash
 python main.py --files data/team1.csv data/team2.csv --report performance position performance
-
+```
 ### Абсолютные пути
-
+```bash
 python main.py --files /home/user/data/employees.csv --report performance position performance
-
+```
 ### Несколько файлов из разных мест
-
+```bash
 python main.py --files ./local.csv /var/data/remote.csv --report performance position performance
-
+```
 ## Запуск тестов
 
 ### Все тесты
+```bash
 pytest tests/ -v
+```
+```bash
 python -m pytest -v
-
+```
 ### Только быстрые юнит-тесты
+```bash
 pytest -m unit -v
-
-### Только интеграционные тесты  
+```
+### Только интеграционные тесты
+```bash
 pytest -m integration -v
-
+```
 ### С покрытием кода
+```bash
 pytest --cov=report_generator tests/
-
+```
 ## Добавление новых отчетов
 
-Чтобы добавить новый тип отчета, по примеру `performance_report.py`:
+**Чтобы добавить новый тип отчета, по примеру `performance_report.py`:**
 
 ### 1. Создайте класс в `report_generator/`, унаследованный от `BaseReport`
 
@@ -93,11 +99,12 @@ class SkillsReport(BaseReport):
             })
 
         return final_data
+```
 
-2. Добавьте отчет в фабрику
-report_generator/report_factory.py
+2. Добавьте отчет в фабрику  
+**report_generator/report_factory.py**
 
-python
+```python
 from .performance_report import PerformanceReport
 from .skills_report import SkillsReport
 
@@ -112,11 +119,11 @@ class ReportFactory:
             return SkillsReport(columns)
         else:
             raise ValueError(f"Неизвестный тип отчета: {report_type}")
+```
+3. Обновите импорты  
+**report_generator/init.py**
 
-3. Обновите импорты
-report_generator/init.py
-
-python
+```python
 from .base import BaseReport
 from .performance_report import PerformanceReport
 from .skills_report import SkillsReport   # Добавляем
@@ -132,14 +139,14 @@ __all__ = [
 ]
 
 __version__ = "1.0.0"
-
+```
 
 ## Архитектура
 
-Проект использует модульную архитектуру:
-BaseReport - базовый класс для всех отчетов
-UniversalCore - универсальное ядро для расчетов
-ReportFactory - фабрика для создания отчетов
+Проект использует модульную архитектуру:  
+BaseReport - базовый класс для всех отчетов  
+UniversalCore - универсальное ядро для расчетов  
+ReportFactory - фабрика для создания отчетов  
 Все основные сценарии покрыты тестами (покрытие >80%).
 
 ## Скриншоты
